@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Management System</title>
+<style>
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+background:linear-gradient(120deg,#4facfe,#00f2fe);
+}
+header{
+background:#fff;
+padding:20px;
+text-align:center;
+font-size:30px;
+font-weight:bold;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+nav{
+display:flex;
+justify-content:center;
+gap:20px;
+background:#0b3d91;
+padding:12px;
+}
+nav button{
+background:#fff;
+border:none;
+padding:10px 20px;
+font-size:15px;
+border-radius:6px;
+cursor:pointer;
+}
+.container{
+max-width:900px;
+margin:30px auto;
+background:#fff;
+padding:25px;
+border-radius:10px;
+box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+section{display:none;}
+section.active{display:block;}
+input,button{
+width:100%;
+padding:10px;
+margin-top:10px;
+font-size:15px;
+}
+button.submit{
+background:#0077ff;
+color:white;
+border:none;
+border-radius:5px;
+}
+button.submit:hover{background:#0056cc}
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+th,td{
+border:1px solid #ddd;
+padding:8px;
+text-align:left;
+}
+th{background:#0b3d91;color:#fff}
+.success{color:green;margin-top:10px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>Hospital Management System Dashboard</header>
+
+<nav>
+<button onclick="showSection('doctor')">Doctor Management</button>
+<button onclick="showSection('patient')">Patient Management</button>
+<button onclick="showSection('appointment')">Appointment Booking</button>
+<button onclick="showSection('view')">View Doctors</button>
+</nav>
+
+<div class="container">
+
+<!-- Doctor Section -->
+<section id="doctor" class="active">
+<h2>Add Doctor</h2>
+<input id="dname" placeholder="Doctor Name">
+<input id="specialization" placeholder="Specialization">
+<input id="experience" placeholder="Experience">
+<input id="phone" placeholder="Phone">
+<button class="submit" onclick="addDoctor()">Add Doctor</button>
+<p id="doctorMsg" class="success"></p>
+</section>
+
+<!-- Patient Section -->
+<section id="patient">
+<h2>Register Patient</h2>
+<input id="pname" placeholder="Patient Name">
+<input id="age" placeholder="Age">
+<input id="disease" placeholder="Disease">
+<input id="pcontact" placeholder="Contact">
+<button class="submit" onclick="addPatient()">Register Patient</button>
+<p id="patientMsg" class="success"></p>
+</section>
+
+<!-- Appointment Section -->
+<section id="appointment">
+<h2>Book Appointment</h2>
+<input id="apPatient" placeholder="Patient Name">
+<input id="apDoctor" placeholder="Doctor Name">
+<input id="apDate" type="date">
+<button class="submit" onclick="bookAppointment()">Book Appointment</button>
+<p id="appointmentMsg" class="success"></p>
+</section>
+
+<!-- View Doctors -->
+<section id="view">
+<h2>Doctors List</h2>
+<button class="submit" onclick="loadDoctors()">Load Doctors</button>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Specialization</th>
+<th>Experience</th>
+<th>Phone</th>
+</tr>
+</thead>
+<tbody id="doctorTable"></tbody>
+</table>
+</section>
+
+</div>
+
+<script>
+function showSection(id){
+document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+// Add Doctor
+async function addDoctor(){
+const doctor={
+name:document.getElementById("dname").value,
+specialization:document.getElementById("specialization").value,
+experience:Number(document.getElementById("experience").value),
+phone:document.getElementById("phone").value
+};
+
+try{
+const res=await fetch("http://localhost:5000/api/doctors/add",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify(doctor)
+});
+
+if(res.ok){
+document.getElementById("doctorMsg").innerText="Doctor added successfully";
+}
+}catch(e){
+document.getElementById("doctorMsg").innerText="Server error";
+}
+}
+
+// Patient demo (frontend only for presentation)
+function addPatient(){
+document.getElementById("patientMsg").innerText="Patient registered successfully (demo)";
+}
+
+// Appointment demo
+function bookAppointment(){
+document.getElementById("appointmentMsg").innerText="Appointment booked successfully (demo)";
+}
+
+// Load doctors from backend
+async function loadDoctors(){
+try{
+const res=await fetch("http://localhost:5000/api/doctors");
+const data=await res.json();
+
+const table=document.getElementById("doctorTable");
+table.innerHTML="";
+
+data.forEach(d=>{
+const row=`<tr>
+<td>${d.name}</td>
+<td>${d.specialization}</td>
+<td>${d.experience}</td>
+<td>${d.phone}</td>
+</tr>`;
+table.innerHTML+=row;
+});
+}catch(e){
+alert("Could not load doctors");
+}
+}
+</script>
+
+</body>
+</html>
